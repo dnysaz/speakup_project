@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 /** 5 soft themes — kalem, bukan warna mencolok */
@@ -43,6 +43,46 @@ export const THEMES = [
 ] as const;
 
 const STORAGE_KEY = "speak-up-config";
+
+/** Subscribe to local config changes (same-tab custom event + cross-tab storage event) */
+function subscribeToLocalConfig(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("site-config-changed", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("site-config-changed", callback);
+  };
+}
+
+function getLocalConfigSnapshot() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function getServerConfigSnapshot() {
+  return "";
+}
+
+/** Read localStorage config without causing a hydration mismatch */
+export function useLocalConfig(): Record<string, unknown> {
+  const raw = useSyncExternalStore(
+    subscribeToLocalConfig,
+    getLocalConfigSnapshot,
+    getServerConfigSnapshot
+  );
+
+  return useMemo(() => {
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }, [raw]);
+}
 
 /** Read full config from localStorage (sync — no flash on reload) */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -95,9 +135,9 @@ export default function ThemeProvider({
       .then(({ data }) => {
         if (data) {
           applyTheme(
-            data.theme_color || "#1a73e8",
-            data.theme_dark || "#1557b0",
-            data.theme_light || "#e8f0fe"
+            data.theme_color || "#3b8a6e",
+            data.theme_dark || "#2d6e57",
+            data.theme_light || "#d4ede3"
           );
         }
       });
@@ -111,9 +151,55 @@ export default function ThemeProvider({
         applyTheme(detail.themeColor, detail.themeDark, detail.themeLight);
       }
     };
-
     window.addEventListener("site-config-changed", handler);
-    return () => window.removeEventListener("site-config-changed", handler);
+
+    // Block finger zoom (pinch & double-tap) across the whole app.
+    // Done in an effect instead of an inline <script> in the React tree.
+    const blockZoom = (e: TouchEvent) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    };
+    const blockGesture = (e: Event) => e.preventDefault();
+    const blockCtrl = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey &&
+        (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0")
+      ) {
+        e.preventDefault();
+      }
+    };
+    const blockWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) e.preventDefault();
+    };
+
+    document.addEventListener("touchmove", blockZoom, { passive: false });
+    document.addEventListener("gesturestart", blockGesture, { passive: false });
+    document.addEventListener("gesturechange", blockGesture, { passive: false });
+    document.addEventListener("gestureend", blockGesture, { passive: false });
+    document.addEventListener("wheel", blockWheel, { passive: false });
+    document.addEventListener("keydown", blockCtrl);
+
+    // Register the service worker for PWA install & offline support.
+    const registerServiceWorker = () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    };
+    if (document.readyState === "complete") {
+      registerServiceWorker();
+    } else {
+      window.addEventListener("load", registerServiceWorker);
+    }
+
+    return () => {
+      window.removeEventListener("site-config-changed", handler);
+      document.removeEventListener("touchmove", blockZoom);
+      document.removeEventListener("gesturestart", blockGesture);
+      document.removeEventListener("gesturechange", blockGesture);
+      document.removeEventListener("gestureend", blockGesture);
+      document.removeEventListener("wheel", blockWheel);
+      document.removeEventListener("keydown", blockCtrl);
+      window.removeEventListener("load", registerServiceWorker);
+    };
   }, []);
 
   return <>{children}</>;

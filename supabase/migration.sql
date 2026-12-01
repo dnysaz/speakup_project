@@ -74,17 +74,17 @@ CREATE TABLE IF NOT EXISTS app_config (
   id           UUID PRIMARY KEY DEFAULT '00000000-0000-0000-0000-000000000001',
   site_title   TEXT NOT NULL DEFAULT 'Speak-Up Classroom',
   footer_text  TEXT NOT NULL DEFAULT 'Created with ❤️ for all FBS',
-  theme_color  TEXT NOT NULL DEFAULT '#1a73e8',
-  theme_dark   TEXT NOT NULL DEFAULT '#1557b0',
-  theme_light  TEXT NOT NULL DEFAULT '#e8f0fe',
+  theme_color  TEXT NOT NULL DEFAULT '#3b8a6e',
+  theme_dark   TEXT NOT NULL DEFAULT '#2d6e57',
+  theme_light  TEXT NOT NULL DEFAULT '#d4ede3',
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_by   UUID REFERENCES auth.users(id)
 );
 
 -- Tambah kolom theme jika sudah ada tabel sebelumnya (idempotent) — HARUS sebelum INSERT
-ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_color TEXT NOT NULL DEFAULT '#1a73e8';
-ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_dark TEXT NOT NULL DEFAULT '#1557b0';
-ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_light TEXT NOT NULL DEFAULT '#e8f0fe';
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_color TEXT NOT NULL DEFAULT '#3b8a6e';
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_dark TEXT NOT NULL DEFAULT '#2d6e57';
+ALTER TABLE app_config ADD COLUMN IF NOT EXISTS theme_light TEXT NOT NULL DEFAULT '#d4ede3';
 
 -- Insert default row jika belum ada
 INSERT INTO app_config (id, site_title, footer_text, theme_color, theme_dark, theme_light)
@@ -92,9 +92,9 @@ VALUES (
   '00000000-0000-0000-0000-000000000001',
   'Speak-Up Classroom',
   'Created with ❤️ for all FBS',
-  '#1a73e8',
-  '#1557b0',
-  '#e8f0fe'
+  '#3b8a6e',
+  '#2d6e57',
+  '#d4ede3'
 )
 ON CONFLICT (id) DO NOTHING;
 

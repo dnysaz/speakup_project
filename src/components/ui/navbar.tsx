@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GraduationCap, LogOut, Settings } from "lucide-react";
-import { readLocalConfig } from "@/components/ui/theme-provider";
+import { useLocalConfig } from "@/components/ui/theme-provider";
 
 interface NavbarProps {
   /** Extra content on the left side (before logo), e.g. mobile menu toggle */
@@ -20,18 +20,19 @@ interface NavbarProps {
 
 export default function Navbar({ leftContent, rightContent, hideAuth, showSignOut }: NavbarProps) {
   const [userName, setUserName] = useState<string | null>(null);
-  // Read siteTitle from localStorage sync to avoid flash of default
-  const [siteTitle, setSiteTitle] = useState(() =>
-    readLocalConfig().siteTitle || "Speak-Up Classroom"
-  );
+  const [dbTitle, setDbTitle] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const localConfig = useLocalConfig();
+  const localTitle =
+    typeof localConfig.siteTitle === "string" ? localConfig.siteTitle : "";
+  const siteTitle = dbTitle || localTitle || "Speak-Up Classroom";
   const router = useRouter();
 
   // Listen for live config updates from settings page
   const handleConfigChange = useCallback((e: Event) => {
     const detail = (e as CustomEvent).detail;
     if (detail?.siteTitle) {
-      setSiteTitle(detail.siteTitle);
+      setDbTitle(detail.siteTitle);
     }
   }, []);
 
@@ -52,7 +53,7 @@ export default function Navbar({ leftContent, rightContent, hideAuth, showSignOu
         setUserName(name);
       }
       if (config) {
-        setSiteTitle(config.site_title || "Speak-Up Classroom");
+        setDbTitle(config.site_title || null);
       }
       setLoading(false);
     });
