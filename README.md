@@ -128,7 +128,7 @@ Route lama yang sekarang hanya `redirect`:
 - Header dicari case-insensitive: mengandung `nim` dan `name`/`nama`.
 - Baris ditampilkan sebagai preview sebelum disimpan.
 - Data di-`upsert` dengan conflict target `(nim, class_id)`.
-- NIM tampil diformat dengan utilitas `formatNIM`.
+- NIM tampil diformat dengan utilitas `formatNIM` (pola `XX.XX.XXX`, contoh `L1.G4.001`).
 
 ---
 

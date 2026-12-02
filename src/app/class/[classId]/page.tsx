@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
-import { formatNIM } from "@/lib/utils";
+import { formatNIM, isValidNIM } from "@/lib/utils";
 import type { Student, Task, Submission } from "@/types";
 
 interface Props {
@@ -93,7 +93,9 @@ export default function StudentAccessPage({ params }: Props) {
         const saved = loadAccessState(classId);
         if (saved) {
           if (saved.searchQuery) setSearchQuery(saved.searchQuery);
-          if (saved.nimVerification) setNimVerification(saved.nimVerification);
+          if (saved.nimVerification && isValidNIM(saved.nimVerification)) {
+            setNimVerification(formatNIM(saved.nimVerification));
+          }
 
           // Restore selected student
           if (saved.selectedStudentId) {
@@ -151,7 +153,7 @@ export default function StudentAccessPage({ params }: Props) {
 
   const handleVerify = () => {
     if (!selectedStudent) return;
-    if (nimVerification === selectedStudent.nim) {
+    if (formatNIM(nimVerification) === formatNIM(selectedStudent.nim)) {
       setVerified(true);
       setVerificationError(null);
     } else {
@@ -270,11 +272,14 @@ export default function StudentAccessPage({ params }: Props) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleVerify();
                 }}
-                placeholder="e.g. 26.1.1.01.001"
+                placeholder="e.g. L1.G4.001"
                 className="input-field text-center text-lg font-mono"
                 autoFocus
-                inputMode="numeric"
-                maxLength={13}
+                inputMode="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={9}
               />
 
               {verificationError && (
@@ -286,7 +291,7 @@ export default function StudentAccessPage({ params }: Props) {
 
               <button
                 onClick={handleVerify}
-                disabled={nimVerification.trim().length < 13}
+                disabled={!isValidNIM(nimVerification)}
                 className="btn-primary w-full mt-4 py-3"
               >
                 <Check className="w-4 h-4" />

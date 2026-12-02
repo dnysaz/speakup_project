@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
-import { formatNIM } from "@/lib/utils";
+import { formatNIM, isValidNIM } from "@/lib/utils";
 import type { Student } from "@/types";
 
 interface Props {
@@ -98,8 +98,12 @@ export default function StudentsPage({ params }: Props) {
   };
 
   const saveEdit = async (studentId: string) => {
-    if (!editNim.trim() || !editName.trim()) {
-      setError("NIM and Name are required");
+    if (!editName.trim()) {
+      setError("Name is required");
+      return;
+    }
+    if (!isValidNIM(editNim)) {
+      setError("NIM must use format XX.XX.XXX (e.g. L1.G4.001)");
       return;
     }
 
@@ -134,8 +138,12 @@ export default function StudentsPage({ params }: Props) {
 
   // ===== ADD NEW =====
   const handleAddStudent = async () => {
-    if (!newNim.trim() || !newName.trim()) {
-      setError("NIM and Name are required");
+    if (!newName.trim()) {
+      setError("Name is required");
+      return;
+    }
+    if (!isValidNIM(newNim)) {
+      setError("NIM must use format XX.XX.XXX (e.g. L1.G4.001)");
       return;
     }
 
@@ -332,8 +340,11 @@ export default function StudentsPage({ params }: Props) {
                 type="text"
                 value={newNim}
                 onChange={(e) => setNewNim(formatNIM(e.target.value))}
-                placeholder="Contoh: 26.1.1.01.001"
-                maxLength={13}
+                placeholder="Contoh: L1.G4.001"
+                maxLength={9}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 className="input-field py-2 text-sm w-full"
               />
             </div>
@@ -439,7 +450,10 @@ export default function StudentsPage({ params }: Props) {
                           type="text"
                           value={editNim}
                           onChange={(e) => setEditNim(formatNIM(e.target.value))}
-                          maxLength={13}
+                          maxLength={9}
+                          autoCapitalize="characters"
+                          autoCorrect="off"
+                          spellCheck={false}
                           className="input-field py-1.5 px-2 text-sm font-mono w-full"
                         />
                       ) : (

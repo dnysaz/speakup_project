@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { ArrowLeft, Upload, FileSpreadsheet, Check, AlertCircle, Loader2, Users, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as XLSX from "xlsx";
+import { formatNIM } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ classId: string }>;
@@ -63,7 +64,7 @@ export default function UploadStudentsPage({ params }: Props) {
       }
 
       const students: StudentRow[] = jsonData.map((row) => ({
-        nim: String(row[nimKey] ?? "").trim(),
+        nim: formatNIM(String(row[nimKey] ?? "").trim()),
         name: String(row[nameKey] ?? "").trim(),
       })).filter((s) => s.nim && s.name);
 

@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formatNIM } from "@/lib/utils";
 
 export async function uploadStudents(classId: string, students: { nim: string; name: string }[]) {
   const supabase = await createClient();
@@ -15,7 +16,7 @@ export async function uploadStudents(classId: string, students: { nim: string; n
 
   // Insert students with class_id using upsert to handle duplicates
   const studentsWithClass = students.map((s) => ({
-    nim: s.nim.trim(),
+    nim: formatNIM(s.nim),
     name: s.name.trim(),
     class_id: classId,
   }));
